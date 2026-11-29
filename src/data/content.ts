@@ -5,8 +5,8 @@ export const profile = {
   tagline: 'CS at Caltech. I work on LLM reasoning and applied AI/ML.',
   about: [
     "Hey, I'm Darren. I study computer science at Caltech, and most days you'll find me either in the lab or in the pool.",
-    "My research is about how language models reason: how to make them reason better, and whether they can come up with new mathematical ideas on their own, like NP-hardness proofs in Lean. I'm also really into applied AI/ML, and like building things that hold up outside the lab.",
-    "Outside of that I swim for Caltech, am a director for Hacktech, play more video games than I should, and am always hunting for the next great place to eat.",
+    "My research focuses on reasoning in language models: making them reason better, and seeing whether they can come up with new mathematical ideas on their own. I'm also really into applied AI/ML, and like building things that hold up outside the lab.",
+    "Outside of research, I swim for Caltech, serve as a director for Hacktech, play more video games than I should, and am always hunting for the next great place to eat.",
   ],
   // Set to an image path in /public (e.g. 'me.jpg') once photos are added.
   photo: 'me.jpg' as string | null,
