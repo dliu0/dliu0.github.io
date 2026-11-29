@@ -1,0 +1,86 @@
+:root {
+  /* Night (dark) is the default look. */
+  --bg: #07070f;
+  --surface: #0e0f1d;
+  --text: #ebe8f5;
+  --text-2: #d6d2e8;
+  --muted: #9c98b4;
+  --line: #23223a;
+  --cyan: #3ee8ff;
+  --magenta: #ff3d8b;
+  --amber: #ffb347;
+  --glass: rgba(7, 7, 15, 0.55);
+  --on-accent: #07070f;
+  --title-glow: 0 0 24px rgba(62, 232, 255, 0.35);
+  --display: 'Chakra Petch', 'Inter', system-ui, sans-serif;
+  --sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --cjk: 'Noto Sans SC', 'PingFang SC', sans-serif;
+  color-scheme: dark;
+}
+
+/* Day (light): same city, sunny afternoon. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    --bg: #f3f7fb;
+    --surface: #ffffff;
+    --text: #111827;
+    --text-2: #2a3345;
+    --muted: #5b6477;
+    --line: #dbe3ee;
+    --cyan: #0a7ea8;
+    --magenta: #d01f68;
+    --amber: #a85d00;
+    --glass: rgba(255, 255, 255, 0.6);
+    --on-accent: #ffffff;
+    --title-glow: 0 2px 18px rgba(255, 255, 255, 0.7);
+    color-scheme: light;
+  }
+}
+:root[data-theme='light'] {
+  --bg: #f3f7fb;
+  --surface: #ffffff;
+  --text: #111827;
+  --text-2: #2a3345;
+  --muted: #5b6477;
+  --line: #dbe3ee;
+  --cyan: #0a7ea8;
+  --magenta: #d01f68;
+  --amber: #a85d00;
+  --glass: rgba(255, 255, 255, 0.6);
+  --on-accent: #ffffff;
+  --title-glow: 0 2px 18px rgba(255, 255, 255, 0.7);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+a { color: var(--cyan); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
+
+.wrap {
+  max-width: 880px;
+  margin: 0 auto;
+  padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px));
+  padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px));
+}
+
+::selection { background: var(--magenta); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

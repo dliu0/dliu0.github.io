@@ -1,0 +1,309 @@
+---
+import Base from '../layouts/Base.astro';
+import Skyline from '../components/Skyline.astro';
+import { profile, experience, publications, projects } from '../data/content';
+
+const nav = [
+  { id: 'about', en: 'About', zh: '关于' },
+  { id: 'experience', en: 'Experience', zh: '经历' },
+  { id: 'publications', en: 'Publications', zh: '论文' },
+  { id: 'projects', en: 'Projects', zh: '项目' },
+  { id: 'contact', en: 'Contact', zh: '联系' },
+];
+const zh = Object.fromEntries(nav.map((n) => [n.id, n.zh]));
+---
+<Base title={profile.name} description={profile.tagline}>
+  <header class="hero">
+    <Skyline />
+    <nav class="top wrap" aria-label="Sections">
+      {nav.map((n) => <a href={`#${n.id}`}>{n.en}</a>)}
+    </nav>
+    <div class="hero-inner wrap">
+      <h1>{profile.name}</h1>
+      <p class="tagline">{profile.tagline}</p>
+      <p class="links">
+        {profile.links.map((l) => <a href={l.href}>{l.label}</a>)}
+      </p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="about">
+      <h2><span class="zh">{zh.about}</span>About</h2>
+      <div class="about">
+        <div class="about-text">{profile.about.map((p) => <p>{p}</p>)}</div>
+        <figure class="photo">
+          {profile.photo ? <img src={profile.photo} alt={profile.name} /> : <span class="initials">DL</span>}
+        </figure>
+      </div>
+      <div class="interests">
+        {profile.interests.map((it) => (
+          <div class="interest">
+            <span class="sign">{it.zh}</span>
+            <div>
+              <h3>{it.title}</h3>
+              <p>{it.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section id="experience">
+      <h2><span class="zh">{zh.experience}</span>Experience</h2>
+      <div class="jobs">
+        {experience.map((e, i) => (
+          <details class="job" open={i === 0}>
+            <summary>
+              <span class="logo" style={`--c:${e.color}`}>{e.logo ? <img src={e.logo} alt="" /> : e.mark}</span>
+              <span class="job-head">
+                <span class="org">{e.org}</span>
+                <span class="role">{e.role}</span>
+              </span>
+              <span class="when">{e.when}</span>
+              <span class="chev" aria-hidden="true"></span>
+            </summary>
+            <ul>{e.points.map((p) => <li>{p}</li>)}</ul>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section id="publications">
+      <h2><span class="zh">{zh.publications}</span>Publications</h2>
+      <ul class="pubs">
+        {publications.map((p) => (
+          <li>
+            <p class="pub-title">{p.title}</p>
+            <p class="muted" set:html={p.authors.replace('Darren Liu', '<strong>Darren Liu</strong>')} />
+            <p class="venue">{p.venue}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="projects">
+      <h2><span class="zh">{zh.projects}</span>Projects</h2>
+      <div class="grid">
+        {projects.map((p) => (
+          <article class="card">
+            <h3>{p.name}</h3>
+            <p class="tags">{p.tags.map((t) => <span>{t}</span>)}</p>
+            <p>{p.blurb}</p>
+            {p.links.length > 0 && (
+              <p class="card-links">{p.links.map((l) => <a href={l.href}>{l.label}</a>)}</p>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section id="contact">
+      <h2><span class="zh">{zh.contact}</span>Contact</h2>
+      <p>The best way to reach me is email.</p>
+      <button id="copy" class="email" data-email={profile.email}>{profile.email}</button>
+      <span id="copied" class="copied" aria-live="polite"></span>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>© {new Date().getFullYear()} {profile.name}</p>
+  </footer>
+</Base>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: min(92svh, 860px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 80px;
+    background: linear-gradient(transparent, var(--bg));
+    pointer-events: none;
+  }
+  .top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    padding-top: 22px;
+    width: 100%;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .top a { color: var(--text); opacity: 0.75; }
+  .top a:hover { opacity: 1; color: var(--cyan); text-decoration: none; }
+  .hero-inner {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    padding-top: clamp(40px, 9vh, 110px);
+  }
+  h1 {
+    font-size: clamp(48px, 9vw, 92px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-shadow: var(--title-glow);
+  }
+  .tagline { font-size: 19px; max-width: 36ch; margin: 16px 0 18px; color: var(--text-2); }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+  .links a {
+    font-size: 15px; font-weight: 500;
+    color: var(--text);
+    border: 1px solid rgba(62, 232, 255, 0.45);
+    background: var(--glass);
+    padding: 7px 14px;
+    clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  }
+  .links a:hover { background: var(--cyan); color: var(--on-accent); text-decoration: none; }
+
+  main { padding-top: 40px; }
+  section { padding-block: 44px; scroll-margin-top: 16px; border-top: 1px solid var(--line); }
+  section:first-child { border-top: 0; }
+  h2 { font-size: 34px; margin-bottom: 22px; display: flex; align-items: baseline; gap: 14px; }
+  .zh {
+    font-family: var(--cjk);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--magenta);
+    text-shadow: 0 0 12px rgba(255, 61, 139, 0.6);
+    order: 2;
+  }
+  h3 { font-size: 21px; }
+  .muted { color: var(--muted); }
+  strong { color: var(--text); }
+
+  .about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: 32px; align-items: start; }
+  .about-text p:first-child { margin-top: 0; }
+  .about-text p { color: var(--text-2); }
+  .photo {
+    margin: 0;
+    background: var(--surface);
+    border: 1px solid rgba(62, 232, 255, 0.45);
+    box-shadow: 0 0 24px rgba(62, 232, 255, 0.15), inset 0 0 40px rgba(255, 61, 139, 0.12);
+    overflow: hidden;
+    clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+  }
+  .photo img { width: 100%; height: auto; display: block; }
+  .photo .initials { display: grid; place-items: center; aspect-ratio: 4 / 5; }
+  .initials { font-family: var(--display); font-weight: 700; font-size: 64px; color: rgba(62, 232, 255, 0.5); }
+  .interests { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; margin-top: 26px; }
+  .interest { display: flex; gap: 14px; align-items: flex-start; background: var(--surface); border: 1px solid var(--line); padding: 16px; }
+  .interest h3 { font-size: 17px; }
+  .interest p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
+  .sign {
+    font-family: var(--cjk); font-weight: 700; font-size: 15px; line-height: 1.15;
+    writing-mode: vertical-rl;
+    color: var(--magenta);
+    border: 1px solid var(--magenta);
+    padding: 6px 3px;
+    text-shadow: 0 0 10px rgba(255, 61, 139, 0.7);
+    box-shadow: 0 0 10px rgba(255, 61, 139, 0.3);
+    flex: none;
+  }
+  .interest:nth-child(2) .sign { color: var(--cyan); border-color: var(--cyan); text-shadow: 0 0 10px rgba(62, 232, 255, 0.7); box-shadow: 0 0 10px rgba(62, 232, 255, 0.3); }
+  .interest:nth-child(3) .sign { color: var(--amber); border-color: var(--amber); text-shadow: 0 0 10px rgba(255, 179, 71, 0.7); box-shadow: 0 0 10px rgba(255, 179, 71, 0.3); }
+
+  .jobs { display: grid; gap: 10px; }
+  .job { background: var(--surface); border: 1px solid var(--line); transition: border-color 0.2s ease; }
+  .job[open], .job:hover { border-color: rgba(62, 232, 255, 0.45); }
+  .job summary {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto 14px;
+    gap: 14px;
+    align-items: center;
+    padding: 14px 16px;
+    cursor: pointer;
+  }
+  .job summary::-webkit-details-marker { display: none; }
+  .logo {
+    width: 44px; height: 44px;
+    display: grid; place-items: center;
+    font-family: var(--display); font-weight: 700; font-size: 14px;
+    color: var(--c);
+    border: 1px solid var(--c);
+    background: color-mix(in srgb, var(--c) 12%, transparent);
+    overflow: hidden;
+  }
+  .logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .job-head { display: flex; flex-direction: column; }
+  .org { font-family: var(--display); font-weight: 600; font-size: 19px; line-height: 1.2; }
+  .role { color: var(--amber); font-weight: 500; font-size: 15px; }
+  .when { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .chev { width: 9px; height: 9px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg) translateY(-3px); transition: transform 0.2s ease; }
+  .job[open] .chev { transform: rotate(-135deg) translateY(-2px); }
+  .job ul { margin: 0; padding: 0 20px 16px 92px; color: var(--text-2); }
+  .job ul li { margin: 4px 0; }
+
+  @media (max-width: 640px) {
+    .about { grid-template-columns: minmax(0, 1fr); }
+    .photo { grid-row: 1; max-width: 300px; }
+    .job summary { grid-template-columns: 40px minmax(0, 1fr) 14px; }
+    .logo { width: 40px; height: 40px; }
+    .job .when { grid-column: 2; grid-row: 2; margin-top: -8px; }
+    .job .chev { grid-column: 3; grid-row: 1; }
+    .job ul { padding-left: 36px; }
+  }
+
+  .pubs { list-style: none; padding: 0; margin: 0; display: grid; gap: 24px; }
+  .pubs p { margin: 0; }
+  .pub-title { font-weight: 600; font-size: 18px; }
+  .venue { font-size: 14px; color: var(--cyan); margin-top: 4px !important; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 22px;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .card:hover { border-color: var(--magenta); transform: translateY(-2px); }
+  .card p { margin: 10px 0 0; color: var(--text-2); }
+  .card-links { display: flex; flex-wrap: wrap; gap: 16px; font-weight: 500; font-size: 15px; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tags span {
+    font-size: 12px; font-weight: 600;
+    color: var(--cyan);
+    border: 1px solid rgba(62, 232, 255, 0.35);
+    padding: 1px 8px;
+  }
+
+  .email {
+    font: inherit; font-weight: 500;
+    color: var(--on-accent);
+    background: var(--cyan);
+    border: 0;
+    padding: 11px 18px;
+    cursor: pointer;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  }
+  .email:hover { background: var(--magenta); color: #fff; }
+  .copied { margin-left: 12px; color: var(--muted); font-size: 14px; }
+
+  footer { padding-top: 24px; padding-bottom: 48px; color: var(--muted); font-size: 14px; }
+</style>
+
+<script>
+  const copy = document.getElementById('copy') as HTMLButtonElement;
+  const copied = document.getElementById('copied')!;
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(copy.dataset.email!);
+      copied.textContent = 'Copied';
+    } catch {
+      copied.textContent = 'Email: ' + copy.dataset.email;
+    }
+    setTimeout(() => (copied.textContent = ''), 2400);
+  });
+</script>

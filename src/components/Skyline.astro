@@ -1,0 +1,289 @@
+---
+// Hero scene: a hillside megacity. Night (dark mode): rain and lit windows.
+// Day (light mode): clear sky, sun, slow clouds, glass towers.
+// Gently follows the pointer for a parallax feel.
+---
+<canvas id="skyline" aria-hidden="true"></canvas>
+<!-- The sun (day) or moon (night) is the theme switch. -->
+<button id="orb" class="orb" type="button" aria-label="Switch to night" title="Switch to night"></button>
+
+<style>
+  .orb {
+    position: absolute;
+    left: 82%;
+    top: 20%;
+    width: 92px;
+    height: 92px;
+    transform: translate(-50%, -50%);
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    z-index: 3;
+    transition: box-shadow 0.25s ease;
+  }
+  .orb:hover, .orb:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55), 0 0 40px rgba(255, 255, 255, 0.35);
+  }
+  @media (max-width: 600px) {
+    .orb { width: 64px; height: 64px; }
+  }
+  #skyline {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+</style>
+
+<script>
+  {
+    const canvas = document.getElementById('skyline') as HTMLCanvasElement;
+    const ctx = canvas.getContext('2d')!;
+    const hero = canvas.parentElement!;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const PAD = 60; // extra width on each side of a layer, used for parallax
+
+    let seed = 7;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+    const between = (a: number, b: number) => a + rand() * (b - a);
+
+    const isDark = () => {
+      const t = document.documentElement.dataset.theme;
+      return t ? t === 'dark' : darkQuery.matches;
+    };
+
+    const PALETTES = {
+      night: {
+        sky: ['#07070f', '#1a0f2e', '#3a1640'],
+        glow: 'rgba(255,61,139,0.22)',
+        bodies: ['#1d1838', '#141228', '#0c0b1a', '#06060d'],
+        fog: 'rgba(70,40,110,A)',
+        windows: ['rgba(255,190,110,0.85)', 'rgba(130,230,255,0.8)', 'rgba(255,90,160,0.8)'],
+        lit: [0.1, 0.14, 0.18, 0.12],
+      },
+      day: {
+        sky: ['#4ea6ec', '#9fd2f7', '#e4f3fd'],
+        glow: 'rgba(255,236,170,0.35)',
+        bodies: ['#b2c8de', '#8aa5c3', '#5f7c9c', '#3b5070'],
+        fog: 'rgba(205,228,247,A)',
+        windows: ['rgba(225,242,255,0.55)', 'rgba(170,210,240,0.5)', 'rgba(255,255,255,0.7)'],
+        lit: [0.08, 0.14, 0.2, 0.22],
+      },
+    };
+
+    // Far to near. Each layer sits lower, with bigger windows.
+    const SPEC = [
+      { depth: 0.15, base: 0.70, hill: 0.04, minH: 0.08, maxH: 0.26, wMin: 22, wMax: 46, fog: 0.55 },
+      { depth: 0.35, base: 0.78, hill: 0.05, minH: 0.10, maxH: 0.28, wMin: 30, wMax: 64, fog: 0.35 },
+      { depth: 0.65, base: 0.88, hill: 0.05, minH: 0.12, maxH: 0.32, wMin: 44, wMax: 92, fog: 0.15 },
+      { depth: 1.00, base: 1.00, hill: 0.04, minH: 0.14, maxH: 0.40, wMin: 70, wMax: 140, fog: 0.0 },
+    ];
+
+    let W = 0, H = 0, dpr = 1, dark = true;
+    let layers: { canvas: HTMLCanvasElement; depth: number }[] = [];
+    let drops: { x: number; y: number; len: number; v: number }[] = [];
+    let clouds: { x: number; y: number; s: number; v: number }[] = [];
+    let mx = 0, tx = 0;
+    const FADE = 0.9;
+    let fade: HTMLCanvasElement | null = null, fadeLeft = 0;
+    const orb = document.getElementById('orb') as HTMLButtonElement;
+
+    function buildLayer(i: number) {
+      const s = SPEC[i];
+      const pal = dark ? PALETTES.night : PALETTES.day;
+      const lw = W + PAD * 2;
+      const c = document.createElement('canvas');
+      c.width = lw * dpr; c.height = H * dpr;
+      const g = c.getContext('2d')!;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const phase = between(0, 6);
+      const ground = (x: number) => H * s.base - Math.sin(x / lw * Math.PI * 2.2 + phase) * H * s.hill;
+      const scale = Math.max(0.6, Math.min(1.2, W / 1200));
+
+      let x = -10;
+      while (x < lw + 10) {
+        const bw = between(s.wMin, s.wMax) * scale;
+        const gy = ground(x + bw / 2);
+        const bh = H * between(s.minH, s.maxH);
+        const top = gy - bh;
+        g.fillStyle = pal.bodies[i];
+        g.fillRect(x, top, bw, H - top);
+        if (rand() < 0.35) g.fillRect(x + bw * 0.2, top - bh * 0.08, bw * 0.6, bh * 0.08 + 1);
+        if (rand() < 0.25) g.fillRect(x + bw * 0.5 - 1, top - bh * 0.2, 2, bh * 0.2);
+        // Daytime: a sunlit edge on each tower.
+        if (!dark) {
+          g.fillStyle = 'rgba(255,255,255,0.18)';
+          g.fillRect(x + bw * 0.88, top, Math.max(2, bw * 0.12), H - top);
+        }
+        const cw = 3 + i, ch = 4 + i, gap = 4 + i;
+        for (let wy = top + 8; wy < H - ch; wy += ch + gap) {
+          for (let wx = x + 5; wx < x + bw - cw - 4; wx += cw + gap) {
+            if (rand() > pal.lit[i]) continue;
+            const r = rand();
+            g.fillStyle = r < 0.65 ? pal.windows[0] : r < 0.9 ? pal.windows[1] : pal.windows[2];
+            g.fillRect(wx, wy, cw, ch);
+          }
+        }
+        x += bw + between(0, 6);
+      }
+
+      if (s.fog > 0) {
+        g.globalCompositeOperation = 'source-atop';
+        g.fillStyle = pal.fog.replace('A', String(s.fog));
+        g.fillRect(0, 0, lw, H);
+        g.globalCompositeOperation = 'source-over';
+      }
+      return { canvas: c, depth: s.depth };
+    }
+
+    function build() {
+      dark = isDark();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const r = canvas.getBoundingClientRect();
+      W = r.width; H = r.height;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      seed = 7;
+      layers = SPEC.map((_, i) => buildLayer(i));
+      drops = Array.from({ length: Math.round(W / 9) }, () => ({
+        x: between(0, W), y: between(0, H), len: between(8, 20), v: between(500, 800),
+      }));
+      clouds = Array.from({ length: 5 }, (_, k) => ({
+        x: between(0, W), y: H * between(0.1, 0.42), s: between(0.7, 1.3) * Math.max(0.6, W / 1400), v: between(4, 10) * (k % 2 ? 1 : 0.6),
+      }));
+    }
+
+    function drawCloud(cx: number, cy: number, s: number) {
+      ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 70 * s, 18 * s, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx - 28 * s, cy - 10 * s, 32 * s, 20 * s, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx + 16 * s, cy - 16 * s, 38 * s, 26 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    let last = performance.now();
+    let running = false;
+    function frame(now: number) {
+      if (W < 2 || H < 2 || !layers.length) { running = false; return; }
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      mx += (tx - mx) * 0.05;
+      const pal = dark ? PALETTES.night : PALETTES.day;
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, pal.sky[0]);
+      sky.addColorStop(0.55, pal.sky[1]);
+      sky.addColorStop(0.8, pal.sky[2]);
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      const gx = dark ? W * 0.7 : W * 0.82, gy = dark ? H * 0.62 : H * 0.2; // horizon glow at night, sunlight by day
+      const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, W * 0.6);
+      glow.addColorStop(0, pal.glow);
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      const sr = Math.max(22, Math.min(44, W / 30));
+      const ox = W * 0.82, oy = H * 0.2; // matches the .orb button
+      if (dark) {
+        // Moon: soft halo, pale disc, a couple of craters.
+        const halo = ctx.createRadialGradient(ox, oy, sr * 0.8, ox, oy, sr * 3);
+        halo.addColorStop(0, 'rgba(220,210,255,0.25)');
+        halo.addColorStop(1, 'rgba(220,210,255,0)');
+        ctx.fillStyle = halo;
+        ctx.fillRect(ox - sr * 3, oy - sr * 3, sr * 6, sr * 6);
+        ctx.fillStyle = '#ece8ff';
+        ctx.beginPath(); ctx.arc(ox, oy, sr * 0.85, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(170,160,210,0.35)';
+        ctx.beginPath(); ctx.arc(ox - sr * 0.25, oy - sr * 0.2, sr * 0.18, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(ox + sr * 0.3, oy + sr * 0.25, sr * 0.12, 0, Math.PI * 2); ctx.fill();
+      }
+      if (!dark) {
+        // Sun and drifting clouds, behind the towers.
+        ctx.fillStyle = 'rgba(255,247,210,0.97)';
+        ctx.beginPath(); ctx.arc(ox, oy, sr, 0, Math.PI * 2); ctx.fill();
+        for (const c of clouds) {
+          if (!reduce) { c.x += c.v * dt; if (c.x - 110 * c.s > W) c.x = -110 * c.s; }
+          drawCloud(c.x - mx * 10, c.y, c.s);
+        }
+      }
+
+      for (const L of layers) ctx.drawImage(L.canvas, -PAD - mx * PAD * L.depth, 0, W + PAD * 2, H);
+
+      if (dark) {
+        ctx.strokeStyle = 'rgba(170,190,255,0.16)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (const d of drops) {
+          if (!reduce) {
+            d.y += d.v * dt; d.x -= d.v * dt * 0.15;
+            if (d.y > H) { d.y = -d.len; d.x = between(0, W + 40); }
+          }
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x - d.len * 0.15, d.y + d.len);
+        }
+        ctx.stroke();
+      }
+
+      // Fade out the previous scene after a day/night switch.
+      if (fade && fadeLeft > 0) {
+        fadeLeft = Math.max(0, fadeLeft - dt);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = fadeLeft / FADE;
+        ctx.drawImage(fade, 0, 0);
+        ctx.globalAlpha = 1;
+        if (fadeLeft === 0) fade = null;
+      }
+
+      if (!reduce || fade) requestAnimationFrame(frame);
+      else running = false;
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      // Smaller sway on narrow screens.
+      tx = ((e.clientX / window.innerWidth) * 2 - 1) * (window.innerWidth < 700 ? 0.2 : 1);
+    });
+
+    // Rebuild when the hero's size changes (including from 0 when the page
+    // first loads inside a hidden frame) or when the theme changes.
+    function ensure(force = false) {
+      const r = canvas.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) return;
+      const same = Math.abs(r.width - W) < 1 && Math.abs(r.height - H) < 1 && layers.length > 0 && dark === isDark();
+      if (same && !force) return;
+      build();
+      if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); }
+    }
+    let rt = 0;
+    const ro = new ResizeObserver(() => { clearTimeout(rt); rt = window.setTimeout(() => ensure(), 80); });
+    ro.observe(hero);
+    function labelOrb() {
+      const label = isDark() ? 'Switch to day' : 'Switch to night';
+      orb.setAttribute('aria-label', label);
+      orb.title = label;
+    }
+    orb.addEventListener('click', () => {
+      // Keep a picture of the current scene to cross-fade from.
+      if (canvas.width && canvas.height && !reduce) {
+        fade = document.createElement('canvas');
+        fade.width = canvas.width; fade.height = canvas.height;
+        fade.getContext('2d')!.drawImage(canvas, 0, 0);
+        fadeLeft = FADE;
+      }
+      const next = isDark() ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('theme', next); } catch {}
+    });
+    const mo = new MutationObserver(() => { labelOrb(); ensure(true); });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    darkQuery.addEventListener('change', () => { labelOrb(); ensure(true); });
+    labelOrb();
+    ensure();
+  }
+</script>
