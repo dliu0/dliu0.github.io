@@ -58,6 +58,7 @@ export const experience = [
     when: 'May – Sep 2026',
     points: [
       'Compared agent-directed search with an evolutionary search controller across 7 agentic reasoning benchmarks.',
+      'Found that evolutionary search helps older coding models but loses its edge, in both performance and exploration, with frontier models.',
     ],
   },
 ];
