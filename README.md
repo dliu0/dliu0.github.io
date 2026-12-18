@@ -19,3 +19,9 @@ npm run build    # static site in dist/
 - `public/`: photo, logos, resume PDF
 
 The page has `noindex` set while the site is private; remove it in `src/layouts/Base.astro` at launch.
+
+## Deploying
+
+`.github/workflows/deploy.yml` builds the site and publishes it to GitHub Pages on every push to `main`
+(https://dliu0.github.io/darren-website/). It does nothing useful until Pages is turned on in the repo's
+Settings → Pages (Source: GitHub Actions). Until then the deploy job fails; the build job still checks the site builds.
