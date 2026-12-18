@@ -140,6 +140,26 @@ const zh = Object.fromEntries(nav.map((n) => [n.id, n.zh]));
     font-weight: 500;
   }
   .top a { color: var(--text); opacity: 0.75; }
+  @media (max-width: 520px) {
+    /* Keep the nav on one line on phones; scroll sideways on very narrow screens. */
+    .top {
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 12px;
+      font-size: 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .top::-webkit-scrollbar { display: none; }
+    .top a { flex: none; padding-block: 10px; white-space: nowrap; }
+  }
+  @media (max-width: 389px) {
+    .top { font-size: 13px; gap: 8px; }
+  }
+  @media (max-width: 345px) {
+    .top { font-size: 12px; gap: 6px; }
+  }
   .top a:hover { opacity: 1; color: var(--cyan); text-decoration: none; }
   .hero-inner {
     position: relative;
@@ -253,6 +273,9 @@ const zh = Object.fromEntries(nav.map((n) => [n.id, n.zh]));
     .job .when { grid-column: 2; grid-row: 2; margin-top: -8px; }
     .job .chev { grid-column: 3; grid-row: 1; }
     .job ul { padding-left: 36px; }
+    main { padding-top: 8px; }
+    section { padding-block: 36px; }
+    h2 { font-size: 30px; margin-bottom: 18px; }
   }
 
   .pubs { list-style: none; padding: 0; margin: 0; display: grid; gap: 24px; }
@@ -291,7 +314,7 @@ const zh = Object.fromEntries(nav.map((n) => [n.id, n.zh]));
   .email:hover { background: var(--magenta); color: #fff; }
   .copied { margin-left: 12px; color: var(--muted); font-size: 14px; }
 
-  footer { padding-top: 24px; padding-bottom: 48px; color: var(--muted); font-size: 14px; }
+  footer { padding-top: 24px; padding-bottom: max(48px, env(safe-area-inset-bottom, 0px)); color: var(--muted); font-size: 14px; }
 </style>
 
 <script>

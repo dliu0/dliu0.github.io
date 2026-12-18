@@ -29,6 +29,10 @@
   @media (max-width: 600px) {
     .orb { width: 64px; height: 64px; }
   }
+  /* Phones: lift the sun/moon above the name so they don't touch. */
+  @media (max-width: 419px) {
+    .orb { top: 12%; }
+  }
   #skyline {
     position: absolute;
     inset: 0;
@@ -165,6 +169,8 @@
       ctx.fill();
     }
 
+    const orbY = () => (W < 420 ? 0.12 : 0.2);
+
     let last = performance.now();
     let running = false;
     function frame(now: number) {
@@ -182,7 +188,7 @@
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, W, H);
 
-      const gx = dark ? W * 0.7 : W * 0.82, gy = dark ? H * 0.62 : H * 0.2; // horizon glow at night, sunlight by day
+      const gx = dark ? W * 0.7 : W * 0.82, gy = dark ? H * 0.62 : H * orbY(); // horizon glow at night, sunlight by day
       const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, W * 0.6);
       glow.addColorStop(0, pal.glow);
       glow.addColorStop(1, 'rgba(0,0,0,0)');
@@ -190,7 +196,7 @@
       ctx.fillRect(0, 0, W, H);
 
       const sr = Math.max(22, Math.min(44, W / 30));
-      const ox = W * 0.82, oy = H * 0.2; // matches the .orb button
+      const ox = W * 0.82, oy = H * orbY(); // matches the .orb button
       if (dark) {
         // Moon: soft halo, pale disc, a couple of craters.
         const halo = ctx.createRadialGradient(ox, oy, sr * 0.8, ox, oy, sr * 3);
