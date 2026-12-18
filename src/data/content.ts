@@ -71,7 +71,7 @@ export const publications = [
   {
     title: 'Can Language Models Invent NP-Hardness Reductions? A Cheat-Resistant Benchmark in Lean',
     authors: 'Darren Liu, Brent Kong',
-    venue: 'Under review, AAAI NeSyFM Workshop 2027',
+    venue: 'Under review, NeusymBridge Workshop, AAAI 2027',
   },
 ];
 
