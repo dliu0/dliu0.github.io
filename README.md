@@ -23,5 +23,5 @@ The page has `noindex` set while the site is private; remove it in `src/layouts/
 ## Deploying
 
 `.github/workflows/deploy.yml` builds the site and publishes it to GitHub Pages on every push to `main`
-(https://dliu0.github.io/darren-website/). It does nothing useful until Pages is turned on in the repo's
+(https://dliu0.github.io/; the repo must be named `dliu0.github.io`). It does nothing useful until Pages is turned on in the repo's
 Settings → Pages (Source: GitHub Actions). Until then the deploy job fails; the build job still checks the site builds.
